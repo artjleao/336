@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏢 Mestre da Estratégia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #0f2b3b 0%, #1e3e54 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        /* Grid principal */
+        .dashboard {
+            max-width: 1360px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            height: calc(100vh - 32px);
+        }
+
+        /* Cards base */
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 215, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Painel esquerdo */
+        .painel-status {
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #c0a85d #e5e5e5;
+        }
+
+        .painel-status::-webkit-scrollbar {
+            width: 5px;
+        }
+        .painel-status::-webkit-scrollbar-track {
+            background: #e5e5e5;
+        }
+        .painel-status::-webkit-scrollbar-thumb {
+            background: #c0a85d;
+            border-radius: 20px;
+        }
+
+        /* Painel direito */
+        .painel-jogo {
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #c0a85d #e5e5e5;
+        }
+
+        .painel-jogo::-webkit-scrollbar {
+            width: 5px;
+        }
+        .painel-jogo::-webkit-scrollbar-track {
+            background: #e5e5e5;
+        }
+        .painel-jogo::-webkit-scrollbar-thumb {
+            background: #c0a85d;
+            border-radius: 20px;
+        }
+
+        /* Headers */
+        .painel-header {
+            padding: 20px 20px 12px 20px;
+            border-bottom: 2px solid #f0e9d8;
+            background: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .painel-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e3e54;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .painel-header h2 span {
+            background: #f5f0e0;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #b58b2c;
+            font-weight: 500;
+        }
+
+        /* Conteúdo dos painéis */
+        .painel-content {
+            padding: 20px;
+            flex: 1;
+        }
+
+        /* Nível indicador */
+        .nivel-card {
+            background: linear-gradient(135deg, #1e3e54, #153546);
+            border-radius: 22px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.1);
+        }
+
+        .nivel-badge {
+            background: #f5b342;
+            color: #1e3e54;
+            padding: 6px 24px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .nivel-contador {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Alerta */
+        .alerta-card {
+            background: #dc3545;
+            color: white;
+            padding: 14px 18px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 14px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Cofre */
+        .cofre-card {
+            background: linear-gradient(145deg, #1e3e54, #1a3445);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+        }
+
+        .cofre-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            color: white;
+        }
+
+        .cofre-titulo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .cofre-valor {
+            background: #f5b342;
+            color: #1e3e54;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1.6rem;
+            line-height: 1;
+            box-shadow: 0 0 20px rgba(245, 179, 66, 0.3);
+        }
+
+        .barras-container {
+            display: flex;
+            gap: 6px;
+            height: 70px;
+            align-items: flex-end;
+        }
+
+        .barra {
+            flex: 1;
+            background: linear-gradient(0deg, #f5b342, #f7c35c);
+            border-radius: 10px 10px 0 0;
+            transition: height 0.4s ease;
+            min-width: 6px;
+            box-shadow: 0 -4px 12px rgba(245, 179, 66, 0.3);
+        }
+
+        /* Bônus */
+        .bonus-card {
+            background: linear-gradient(135deg, #f5b342, #e09d2f);
+            color: #1e3e54;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(245, 179, 66, 0.4);
+        }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: #f8f9fc;
+            border-radius: 20px;
+            padding: 16px 12px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-valor {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e3e54;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sequencia-card {
+            background: #1e3e54;
+            color: white;
+            padding: 14px;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin: 16px 0;
+        }
+
+        .progress-container {
+            background: #e9ecef;
+            border-radius: 30px;
+            height: 12px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #2b8c5e, #34a86b);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 30px;
+        }
+
+        /* Ranking */
+        .ranking-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin-top: 12px;
+        }
+
+        .ranking-item {
+            aspect-ratio: 1;
+            background: #f1f3f5;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+
+        .ranking-item.acertou {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .ranking-item.errou {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .ranking-item .nivel {
+            font-size: 0.6rem;
+            opacity: 0.7;
+        }
+
+        /* Pergunta container */
+        .pergunta-card {
+            background: #f8fafd;
+            border-radius: 28px;
+            padding: 28px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+            position: relative;
+        }
+
+        .dificuldade-tag {
+            position: absolute;
+            top: -10px;
+            right: 24px;
+            padding: 5px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 2px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .pergunta-numero {
+            background: #1e3e54;
+            color: white;
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .pergunta-texto {
+            font-size: 1.2rem;
+            color: #212529;
+            margin-bottom: 28px;
+            font-weight: 600;
+            line-height: 1.5;
+            padding-right: 80px;
+        }
+
+        /* Opções */
+        .opcoes-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .opcao {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 20px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            color: #212529;
+        }
+
+        .opcao:hover:not(.disabled) {
+            border-color: #f5b342;
+            background: #fffbf0;
+            transform: translateX(6px);
+        }
+
+        .opcao.correta {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .opcao.incorreta {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .opcao.disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        .opcao-letra {
+            width: 36px;
+            height: 36px;
+            background: #1e3e54;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-weight: 600;
+            display: none;
+            font-size: 0.95rem;
+        }
+
+        .feedback.sucesso {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+            border-left: 6px solid #28a745;
+        }
+
+        .feedback.erro {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+            border-left: 6px solid #dc3545;
+        }
+
+        .feedback.bonus {
+            background: #fff3cd;
+            color: #856404;
+            display: block;
+            border-left: 6px solid #ffc107;
+        }
+
+        /* Botões */
+        .botoes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 16px 20px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #1e3e54;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #234f68;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(30, 62, 84, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reiniciar {
+            background: #e09d2f;
+        }
+
+        .btn-reiniciar:hover:not(:disabled) {
+            background: #f5b342;
+        }
+
+        /* Resultado final */
+        .resultado-card {
+            background: linear-gradient(145deg, #f5b342, #e09d2f);
+            border-radius: 28px;
+            padding: 28px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            color: #1e3e54;
+        }
+
+        .resultado-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .resultado-valor {
+            background: white;
+            display: inline-block;
+            padding: 12px 40px;
+            border-radius: 60px;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 15px 0;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        }
+
+        .resultado-mensagem {
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.5);
+            padding: 16px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 40px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-content h2 {
+            color: #dc3545;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            color: #495057;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .modal-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .modal-btn:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        /* Utilitários */
+        .divider {
+            height: 2px;
+            background: #f0e9d8;
+            margin: 20px 0;
+        }
+
+        .text-small {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-overlay" id="modal-falencia">
+        <div class="modal-content">
+            <h2>💀 FALÊNCIA</h2>
+            <p>Você errou 2 perguntas seguidas.<br>Sua empresa faliu.</p>
+            <button class="modal-btn" onclick="fecharModalFalencia()">Recomeçar</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- PAINEL ESQUERDO - STATUS -->
+        <div class="card painel-status">
+            <div class="painel-header">
+                <h2>
+                    📊 VISOR DA EMPRESA
+                    <span>STATUS</span>
+                </h2>
+            </div>
+            <div class="painel-content">
+                <!-- Nível -->
+                <div class="nivel-card">
+                    <span>NÍVEL ATUAL</span>
+                    <span class="nivel-badge" id="nivel-atual">FÁCIL</span>
+                    <span class="nivel-contador" id="pontos-nivel">0/20</span>
+                </div>
+
+                <!-- Alerta -->
+                <div class="alerta-card" id="alerta-falencia">
+                    ⚠️ CUIDADO! Você está a 1 erro da FALÊNCIA
+                </div>
+
+                <!-- Cofre -->
+                <div class="cofre-card">
+                    <div class="cofre-header">
+                        <div class="cofre-titulo">
+                            <span>💰</span>
+                            <span>CAPITAL</span>
+                        </div>
+                        <div class="cofre-valor" id="cofre-valor">R$ 0</div>
+                    </div>
+                    <div class="barras-container" id="cofre-barras"></div>
+                </div>
+
+                <!-- Bônus -->
+                <div class="bonus-card" id="bonus-ativo">
+                    ⚡ BÔNUS ATIVO: +15% EM CADA ACERTO
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-valor" id="pontuacao">0</div>
+                        <div class="stat-label">PONTOS</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-valor" id="acertos">0/20</div>
+                        <div class="stat-label">ACERTOS</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-valor" id="erros-consecutivos">0</div>
+                        <div class="stat-label">ERROS SEG.</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-valor" id="sequencia-valor">0</div>
+                        <div class="stat-label">SEQUÊNCIA</div>
+                    </div>
+                </div>
+
+                <!-- Barra de progresso -->
+                <div class="sequencia-card" id="sequencia-texto">
+                    🎯 Acertos consecutivos: 0
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="barra-progresso"></div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Ranking -->
+                <div>
+                    <h3 style="margin-bottom: 16px; color: #1e3e54;">📋 RANKING</h3>
+                    <div class="ranking-grid" id="ranking-grid"></div>
+                    <p class="text-small" style="margin-top: 12px;">F = Fácil | M = Médio | D = Difícil</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAINEL DIREITO - JOGO -->
+        <div class="card painel-jogo">
+            <div class="painel-header">
+                <h2>
+                    🎯 ÁREA DE DESAFIOS
+                    <span>PERGUNTA ATUAL</span>
+                </h2>
+            </div>
+            <div class="painel-content">
+                <!-- Pergunta -->
+                <div class="pergunta-card">
+                    <div class="dificuldade-tag" id="dificuldade-tag">FÁCIL</div>
+                    <div class="pergunta-numero" id="pergunta-numero">Pergunta 1/20</div>
+                    <div class="pergunta-texto" id="pergunta-texto">Carregando...</div>
+                    <div class="opcoes-grid" id="opcoes"></div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+
+                <!-- Botões -->
+                <div class="botoes-grid">
+                    <button class="btn" id="proxima-btn" onclick="proximaPergunta()" disabled>PRÓXIMA ➡️</button>
+                    <button class="btn btn-reiniciar" onclick="reiniciar()">🔄 REINICIAR</button>
+                </div>
+
+                <!-- Resultado Final -->
+                <div class="resultado-card" id="resultado-final">
+                    <h3>🏁 RESULTADO FINAL</h3>
+                    <div class="resultado-valor" id="resultado-cofre">R$ 0</div>
+                    <div class="resultado-mensagem" id="resultado-mensagem"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const perguntas = [
+            // FÁCIL (1-10)
+            { pergunta: "O que é vantagem competitiva?", opcoes: ["A) Ter mais funcionários", "B) Capacidade de superar concorrentes oferecendo mais valor", "C) Ter o maior escritório", "D) Gastar mais em marketing"], correta: 1, valor: 100, nivel: "Fácil" },
+            { pergunta: "O que é análise de mercado?", opcoes: ["A) Estudo do setor, concorrentes e consumidores", "B) Cálculo do faturamento mensal", "C) Número de funcionários", "D) Valor do aluguel"], correta: 0, valor: 100, nivel: "Fácil" },
+            { pergunta: "O que é missão de uma empresa?", opcoes: ["A) O lucro que ela quer alcançar", "B) Sua razão de existir e propósito principal", "C) O número de funcionários", "D) Seu faturamento anual"], correta: 1, valor: 100, nivel: "Fácil" },
+            { pergunta: "O que caracteriza uma estratégia eficaz?", opcoes: ["A) Focar apenas nas operações diárias", "B) Definir objetivos claros e vantagem competitiva", "C) Reduzir funcionários", "D) Copiar concorrentes"], correta: 1, valor: 100, nivel: "Fácil" },
+            { pergunta: "Posicionamento estratégico está relacionado a:", opcoes: ["A) Como organizar funcionários", "B) Como a empresa compete no mercado", "C) Como pagar impostos", "D) Como contratar pessoas"], correta: 1, valor: 100, nivel: "Fácil" },
+            { pergunta: "Quando uma empresa oferece produtos únicos, ela adota:", opcoes: ["A) Liderança em custos", "B) Diferenciação", "C) Diversificação", "D) Redução de mercado"], correta: 1, valor: 100, nivel: "Fácil" },
+            { pergunta: "Liderança em custos busca:", opcoes: ["A) Oferecer o menor preço", "B) Produzir menos", "C) Ter mais funcionários", "D) Aumentar burocracia"], correta: 0, valor: 100, nivel: "Fácil" },
+            { pergunta: "Trade-offs ocorrem quando:", opcoes: ["A) A empresa faz tudo", "B) Precisa escolher entre alternativas", "C) Não há limitações", "D) O mercado não muda"], correta: 1, valor: 100, nivel: "Fácil" },
+            { pergunta: "Estratégia deliberada é:", opcoes: ["A) Surge por acaso", "B) Planejada antecipadamente", "C) Não tem objetivos", "D) Surge do mercado"], correta: 1, valor: 100, nivel: "Fácil" },
+            { pergunta: "Estratégia emergente ocorre quando:", opcoes: ["A) Adapta ações conforme oportunidades", "B) Tudo segue o plano", "C) Ignora mudanças", "D) Não há planejamento"], correta: 0, valor: 100, nivel: "Fácil" },
+            // MÉDIO (11-15)
+            { pergunta: "Estratégia baseada em recursos afirma que vantagem vem de:", opcoes: ["A) Recursos internos valiosos", "B) Apenas preços baixos", "C) Grandes escritórios", "D) Muitas filiais"], correta: 0, valor: 200, nivel: "Médio" },
+            { pergunta: "Recurso estratégico intangível:", opcoes: ["A) Máquinas", "B) Equipamentos", "C) Marca reconhecida", "D) Estoque"], correta: 2, valor: 200, nivel: "Médio" },
+            { pergunta: "Globalização aumenta:", opcoes: ["A) Isolamento", "B) Concorrência entre países", "C) Redução do comércio", "D) Produção local"], correta: 1, valor: 200, nivel: "Médio" },
+            { pergunta: "O que é 'core business'?", opcoes: ["A) Negócio principal", "B) Departamento de TI", "C) Sede da empresa", "D) Conselho"], correta: 0, valor: 200, nivel: "Médio" },
+            { pergunta: "Benchmarking significa:", opcoes: ["A) Copiar concorrentes", "B) Comparar práticas com referências", "C) Demitir funcionários", "D) Aumentar preços"], correta: 1, valor: 200, nivel: "Médio" },
+            // DIFÍCIL (16-20)
+            { pergunta: "Vantagem competitiva sustentável:", opcoes: ["A) Redução contínua de custos", "B) Recursos difíceis de imitar", "C) Aumento de market share", "D) Atuação internacional"], correta: 1, valor: 300, nivel: "Difícil" },
+            { pergunta: "Sobre estratégia deliberada e emergente:", opcoes: ["A) Emergentes são falhas", "B) Deliberadas eliminam adaptação", "C) Emergentes surgem de padrões não planejados", "D) Só em pequenas empresas"], correta: 2, valor: 300, nivel: "Difícil" },
+            { pergunta: "Trade-offs estratégicos:", opcoes: ["A) Falhas a evitar", "B) Só com escassez", "C) Reforçam posicionamento", "D) Falta de planejamento"], correta: 2, valor: 300, nivel: "Difícil" },
+            { pergunta: "Posicionamento estratégico:", opcoes: ["A) Custos e diferenciação sem conflitos", "B) Só marketing", "C) Espaço único na percepção", "D) Competir por preço"], correta: 2, valor: 300, nivel: "Difícil" },
+            { pergunta: "Estratégia baseada em recursos:", opcoes: ["A) Estrutura do setor", "B) Tangíveis > intangíveis", "C) Recursos valiosos, raros, difíceis de imitar", "D) Tecnologia comprada"], correta: 2, valor: 300, nivel: "Difícil" }
+        ];
+
+        // Variáveis
+        let perguntaAtual = 0;
+        let acertos = 0;
+        let pontuacao = 0;
+        let dinheiroCofre = 0;
+        let errosConsecutivos = 0;
+        let acertosConsecutivos = 0;
+        let bonusAtivo = false;
+        let respondidas = new Array(20).fill(null);
+        let quizFinalizado = false;
+
+        // Elementos
+        const perguntaNumero = document.getElementById('pergunta-numero');
+        const perguntaTexto = document.getElementById('pergunta-texto');
+        const opcoesDiv = document.getElementById('opcoes');
+        const feedbackDiv = document.getElementById('feedback');
+        const proximaBtn = document.getElementById('proxima-btn');
+        const pontuacaoEl = document.getElementById('pontuacao');
+        const acertosEl = document.getElementById('acertos');
+        const errosConsecutivosEl = document.getElementById('erros-consecutivos');
+        const sequenciaTexto = document.getElementById('sequencia-texto');
+        const sequenciaValor = document.getElementById('sequencia-valor');
+        const barraProgresso = document.getElementById('barra-progresso');
+        const rankingGrid = document.getElementById('ranking-grid');
+        const resultadoFinal = document.getElementById('resultado-final');
+        const cofreValor = document.getElementById('cofre-valor');
+        const cofreBarras = document.getElementById('cofre-barras');
+        const resultadoCofre = document.getElementById('resultado-cofre');
+        const alertaFalencia = document.getElementById('alerta-falencia');
+        const bonusAtivoDiv = document.getElementById('bonus-ativo');
+        const modalFalencia = document.getElementById('modal-falencia');
+        const nivelAtual = document.getElementById('nivel-atual');
+        const pontosNivel = document.getElementById('pontos-nivel');
+        const dificuldadeTag = document.getElementById('dificuldade-tag');
+
+        // Funções
+        function atualizarNivel() {
+            if (perguntaAtual < 10) {
+                nivelAtual.textContent = 'FÁCIL';
+                nivelAtual.style.background = '#f5b342';
+            } else if (perguntaAtual < 15) {
+                nivelAtual.textContent = 'MÉDIO';
+                nivelAtual.style.background = '#e09d2f';
+            } else {
+                nivelAtual.textContent = 'DIFÍCIL';
+                nivelAtual.style.background = '#dc3545';
+            }
+            pontosNivel.textContent = `${perguntaAtual}/20`;
+        }
+
+        function atualizarCofre() {
+            cofreValor.textContent = `R$ ${dinheiroCofre}`;
+            let numeroBarras = Math.min(10, Math.floor(dinheiroCofre / 200) + 1);
+            let html = '';
+            for (let i = 0; i < 10; i++) {
+                let altura = i < numeroBarras ? 25 + (i * 8) : 8;
+                html += `<div class="barra" style="height: ${altura}px;"></div>`;
+            }
+            cofreBarras.innerHTML = html;
+        }
+
+        function verificarBonus() {
+            if (acertosConsecutivos >= 3 && !bonusAtivo) {
+                bonusAtivo = true;
+                bonusAtivoDiv.style.display = 'flex';
+                feedbackDiv.className = 'feedback bonus';
+                feedbackDiv.textContent = '⚡ BÔNUS ATIVADO! +15% nos acertos';
+            }
+        }
+
+        function verificarFalencia() {
+            if (errosConsecutivos >= 2) {
+                modalFalencia.style.display = 'flex';
+                dinheiroCofre = 0;
+                pontuacao = 0;
+                errosConsecutivos = 0;
+                atualizarCofre();
+                pontuacaoEl.textContent = pontuacao;
+                errosConsecutivosEl.textContent = errosConsecutivos;
+                quizFinalizado = true;
+                proximaBtn.disabled = true;
+                return true;
+            }
+            alertaFalencia.style.display = errosConsecutivos === 1 ? 'flex' : 'none';
+            return false;
+        }
+
+        function fecharModalFalencia() {
+            modalFalencia.style.display = 'none';
+            reiniciar();
+        }
+
+        function carregarPergunta() {
+            if (perguntaAtual >= perguntas.length) {
+                mostrarResultadoFinal();
+                return;
+            }
+
+            const p = perguntas[perguntaAtual];
+            perguntaNumero.textContent = `Pergunta ${perguntaAtual + 1}/20`;
+            perguntaTexto.textContent = p.pergunta;
+            
+            dificuldadeTag.textContent = p.nivel;
+            dificuldadeTag.style.background = p.nivel === 'Fácil' ? '#28a745' : p.nivel === 'Médio' ? '#e09d2f' : '#dc3545';
+            dificuldadeTag.style.color = 'white';
+
+            let html = '';
+            p.opcoes.forEach((opcao, i) => {
+                let classe = 'opcao';
+                if (respondidas[perguntaAtual] !== null) {
+                    if (i === p.correta) classe += ' correta';
+                    else if (i === respondidas[perguntaAtual]) classe += ' incorreta';
+                    classe += ' disabled';
+                }
+                html += `
+                    <div class="${classe}" onclick="responder(${i})">
+                        <span class="opcao-letra">${opcao[0]}</span>
+                        <span>${opcao.substring(3)}</span>
+                    </div>
+                `;
+            });
+            opcoesDiv.innerHTML = html;
+            
+            proximaBtn.disabled = respondidas[perguntaAtual] === null;
+            atualizarNivel();
+        }
+
+        function responder(opcao) {
+            if (respondidas[perguntaAtual] !== null || quizFinalizado) return;
+
+            const p = perguntas[perguntaAtual];
+            const acertou = (opcao === p.correta);
+
+            respondidas[perguntaAtual] = opcao;
+
+            if (acertou) {
+                let valorGanho = p.valor;
+                if (bonusAtivo) valorGanho = Math.floor(valorGanho * 1.15);
+                
+                acertos++;
+                acertosConsecutivos++;
+                errosConsecutivos = 0;
+                pontuacao += valorGanho;
+                dinheiroCofre += valorGanho;
+                
+                feedbackDiv.className = 'feedback sucesso';
+                feedbackDiv.textContent = `✅ CORRETO! +R$ ${valorGanho}${bonusAtivo ? ' (bônus 15%)' : ''}`;
+                
+                verificarBonus();
+            } else {
+                acertosConsecutivos = 0;
+                errosConsecutivos++;
+                bonusAtivo = false;
+                bonusAtivoDiv.style.display = 'none';
+                
+                feedbackDiv.className = 'feedback erro';
+                feedbackDiv.textContent = `❌ ERRADO! Resposta: ${p.opcoes[p.correta]}`;
+                
+                if (verificarFalencia()) return;
+            }
+
+            pontuacaoEl.textContent = pontuacao;
+            acertosEl.textContent = `${acertos}/20`;
+            errosConsecutivosEl.textContent = errosConsecutivos;
+            sequenciaTexto.textContent = `🎯 Acertos consecutivos: ${acertosConsecutivos}`;
+            sequenciaValor.textContent = acertosConsecutivos;
+            barraProgresso.style.width = (acertos / 20 * 100) + '%';
+            
+            atualizarCofre();
+            carregarPergunta();
+            atualizarRanking();
+        }
+
+        function proximaPergunta() {
+            if (perguntaAtual < perguntas.length - 1) {
+                perguntaAtual++;
+                feedbackDiv.className = 'feedback';
+                feedbackDiv.textContent = '';
+                carregarPergunta();
+            } else {
+                mostrarResultadoFinal();
+            }
+        }
+
+        function atualizarRanking() {
+            let html = '';
+            for (let i = 0; i < 20; i++) {
+                let classe = 'ranking-item';
+                if (respondidas[i] !== null) {
+                    classe += respondidas[i] === perguntas[i].correta ? ' acertou' : ' errou';
+                }
+                let nivel = i < 10 ? 'F' : i < 15 ? 'M' : 'D';
+                html += `<div class="${classe}">${i+1}<span class="nivel">${nivel}</span></div>`;
+            }
+            rankingGrid.innerHTML = html;
+        }
+
+        function mostrarResultadoFinal() {
+            quizFinalizado = true;
+            proximaBtn.disabled = true;
+            resultadoFinal.style.display = 'block';
+            resultadoCofre.textContent = `R$ ${dinheiroCofre}`;
+            
+            let mensagem = '';
+            if (acertos === 20) mensagem = '🌟 PERFEITO! Você é um expert!';
+            else if (acertos >= 17) mensagem = '🏆 EXCELENTE! Conhecimento sólido!';
+            else if (acertos >= 14) mensagem = '👍 MUITO BOM! Continue assim!';
+            else if (acertos >= 10) mensagem = '📚 BOM! Estude mais os níveis difíceis!';
+            else mensagem = '💪 NÃO DESISTA! Pratique mais!';
+            
+            document.getElementById('resultado-mensagem').textContent = mensagem;
+        }
+
+        function reiniciar() {
+            perguntaAtual = 0;
+            acertos = 0;
+            pontuacao = 0;
+            dinheiroCofre = 0;
+            errosConsecutivos = 0;
+            acertosConsecutivos = 0;
+            bonusAtivo = false;
+            respondidas = new Array(20).fill(null);
+            quizFinalizado = false;
+            
+            pontuacaoEl.textContent = '0';
+            acertosEl.textContent = '0/20';
+            errosConsecutivosEl.textContent = '0';
+            sequenciaTexto.textContent = '🎯 Acertos consecutivos: 0';
+            sequenciaValor.textContent = '0';
+            barraProgresso.style.width = '0%';
+            
+            feedbackDiv.className = 'feedback';
+            feedbackDiv.textContent = '';
+            resultadoFinal.style.display = 'none';
+            alertaFalencia.style.display = 'none';
+            bonusAtivoDiv.style.display = 'none';
+            
+            atualizarCofre();
+            atualizarRanking();
+            carregarPergunta();
+        }
+
+        // Inicialização
+        atualizarCofre();
+        carregarPergunta();
+        atualizarRanking();
+    </script>
+</body>
+</html>
